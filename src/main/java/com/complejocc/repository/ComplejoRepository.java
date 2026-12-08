@@ -18,7 +18,7 @@ public class ComplejoRepository {
         this.arriendoDAO = new ArriendoDAO();
     }
 
-    // ==================== GESTIÓN DE ARRENDATARIOS ====================
+   
 
     public boolean registrarArrendatario(Arrendatario arrendatario) throws SQLException {
         if (arrendatario == null) {
@@ -60,14 +60,14 @@ public class ComplejoRepository {
         return arrendatarioDAO.listarTodos();
     }
 
-    // ==================== GESTIÓN DE ARRIENDOS ====================
+   
 
     public boolean registrarArriendo(ArriendoCancha nuevoArriendo) throws SQLException {
         if (nuevoArriendo == null) {
             throw new IllegalArgumentException("Debe completar los datos del arriendo.");
         }
 
-        // 1. Validar que el cliente exista en la base de datos
+       
         Arrendatario clienteBD = arrendatarioDAO.buscarPorRut(nuevoArriendo.getArrendatario().getRut());
         if (clienteBD == null) {
             throw new IllegalArgumentException("El arrendatario no está registrado en el sistema.");
@@ -76,7 +76,7 @@ public class ComplejoRepository {
 
         List<ArriendoCancha> todos = arriendoDAO.listarTodos();
 
-        // 2. Validar código único
+       
         boolean codigoExiste = todos.stream()
                 .anyMatch(a -> a.getCodigoArriendo().equalsIgnoreCase(nuevoArriendo.getCodigoArriendo()));
         if (codigoExiste) {
@@ -85,7 +85,7 @@ public class ComplejoRepository {
 
         LocalDate fecha = nuevoArriendo.getFechaReserva();
 
-        // 3. Validar disponibilidad de cancha (mismo tipo, mismo número y misma fecha sin finalizar)
+       
         boolean canchaOcupada = todos.stream().anyMatch(a ->
                 a.getTipoCancha().equalsIgnoreCase(nuevoArriendo.getTipoCancha()) &&
                         a.getNumeroCancha() == nuevoArriendo.getNumeroCancha() &&
@@ -99,7 +99,7 @@ public class ComplejoRepository {
             );
         }
 
-        // 4. Validar límite diario de arriendos por cliente según disciplina
+       
         long arriendosClienteMismoDia = todos.stream().filter(a ->
                 a.getArrendatario().getRut().equalsIgnoreCase(clienteBD.getRut()) &&
                         a.getTipoCancha().equalsIgnoreCase(nuevoArriendo.getTipoCancha()) &&

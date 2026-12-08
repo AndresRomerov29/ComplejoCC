@@ -3,7 +3,7 @@ package com.complejocc.model;
 import java.time.LocalDate;
 
 public class CanchaBasquetbol extends ArriendoCancha {
-    private String tipoPiso;              // Madera / Sintético
+    private String tipoPiso;             
     private boolean iluminacionNocturna;
 
     public CanchaBasquetbol() {

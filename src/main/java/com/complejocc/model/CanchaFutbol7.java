@@ -3,8 +3,8 @@ package com.complejocc.model;
 import java.time.LocalDate;
 
 public class CanchaFutbol7 extends ArriendoCancha {
-    private String tipoSuperficie;   // Pasto Natural / Pasto Sintético
-    private int cantidadJugadores;   // 10 a 16
+    private String tipoSuperficie;  
+    private int cantidadJugadores;  
 
     public CanchaFutbol7() {
         super();

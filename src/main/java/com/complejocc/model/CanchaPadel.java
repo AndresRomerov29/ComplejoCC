@@ -3,8 +3,8 @@ package com.complejocc.model;
 import java.time.LocalDate;
 
 public class CanchaPadel extends ArriendoCancha {
-    private String tipoCierre;  // Vidrio / Reja
-    private int cantidadPalas;  // 0 a 4
+    private String tipoCierre; 
+    private int cantidadPalas; 
 
     public CanchaPadel() {
         super();

@@ -6,7 +6,7 @@ public class Arrendatario {
     private String rut;
     private String nombreCompleto;
     private String telefono;
-    private String tipoCliente; // "Ocasional" o "Frecuente"
+    private String tipoCliente;
 
     public Arrendatario() {
     }

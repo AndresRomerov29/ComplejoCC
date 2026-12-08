@@ -8,7 +8,7 @@ public abstract class ArriendoCancha implements Comprobable {
     private int numeroCancha;
     private int cantidadHoras;
     private LocalDate fechaReserva;
-    private String estado; // Agendada, Check-in, En juego, Tiempo finalizado
+    private String estado;
 
     protected ArriendoCancha() {
         this.estado = "Agendada";
@@ -34,7 +34,7 @@ public abstract class ArriendoCancha implements Comprobable {
     }
 
     public double calcularDescuento() {
-        // 15% de descuento si es cliente Frecuente
+       
         if (arrendatario != null && "Frecuente".equalsIgnoreCase(arrendatario.getTipoCliente())) {
             return calcularSubtotal() * 0.15;
         }

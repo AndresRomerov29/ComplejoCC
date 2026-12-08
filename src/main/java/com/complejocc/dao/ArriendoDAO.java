@@ -43,7 +43,7 @@ public class ArriendoDAO {
             ps.setString(7, arriendo.getEstado());
             ps.setDouble(8, arriendo.calcularTotal());
 
-            // Inicializar columnas específicas en NULL por defecto
+           
             ps.setNull(9, Types.VARCHAR);
             ps.setNull(10, Types.INTEGER);
             ps.setNull(11, Types.VARCHAR);
