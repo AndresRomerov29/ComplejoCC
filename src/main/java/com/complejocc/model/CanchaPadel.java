@@ -1,20 +1,21 @@
 package com.complejocc.model;
 
 import java.time.LocalDate;
-import java.time.LocalTime;
 
 public class CanchaPadel extends ArriendoCancha {
-    private int cantidadPalasArrendadas;
+    private String tipoCierre;  // Vidrio / Reja
+    private int cantidadPalas;  // 0 a 4
 
     public CanchaPadel() {
         super();
     }
 
-    public CanchaPadel(Arrendatario arrendatario, String numeroCancha, LocalDate fechaArriendo,
-                       LocalTime horaInicio, int cantidadHoras, boolean iluminacionNocturna,
-                       int cantidadPalasArrendadas) {
-        super(arrendatario, numeroCancha, fechaArriendo, horaInicio, cantidadHoras, iluminacionNocturna);
-        setCantidadPalasArrendadas(cantidadPalasArrendadas);
+    public CanchaPadel(String codigoArriendo, Arrendatario arrendatario, int numeroCancha,
+                       int cantidadHoras, LocalDate fechaReserva, String estado,
+                       String tipoCierre, int cantidadPalas) {
+        super(codigoArriendo, arrendatario, numeroCancha, cantidadHoras, fechaReserva, estado);
+        setTipoCierre(tipoCierre);
+        setCantidadPalas(cantidadPalas);
     }
 
     @Override
@@ -24,17 +25,12 @@ public class CanchaPadel extends ArriendoCancha {
 
     @Override
     public double getTarifaBaseHora() {
-        return 18000.0;
-    }
-
-    @Override
-    public double getRecargoIluminacionHora() {
-        return 3500.0;
+        return 16000.0;
     }
 
     @Override
     public int getMaxHorasPorReserva() {
-        return 2;
+        return 3;
     }
 
     @Override
@@ -43,19 +39,30 @@ public class CanchaPadel extends ArriendoCancha {
     }
 
     @Override
-    public double calcularTotal() {
-        double extraPalas = cantidadPalasArrendadas * 2500.0;
-        return super.calcularTotal() + extraPalas;
+    public double calcularSubtotal() {
+        double extraPalas = cantidadPalas * 2000.0;
+        return super.calcularSubtotal() + extraPalas;
     }
 
-    public int getCantidadPalasArrendadas() {
-        return cantidadPalasArrendadas;
+    public String getTipoCierre() {
+        return tipoCierre;
     }
 
-    public void setCantidadPalasArrendadas(int cantidadPalasArrendadas) {
-        if (cantidadPalasArrendadas < 0 || cantidadPalasArrendadas > 4) {
-            throw new IllegalArgumentException("Solo se pueden arrendar entre 0 y 4 palas por cancha.");
+    public void setTipoCierre(String tipoCierre) {
+        if (tipoCierre == null || tipoCierre.isBlank()) {
+            throw new IllegalArgumentException("Debe indicar el tipo de cierre (Vidrio o Reja).");
         }
-        this.cantidadPalasArrendadas = cantidadPalasArrendadas;
+        this.tipoCierre = tipoCierre.trim();
+    }
+
+    public int getCantidadPalas() {
+        return cantidadPalas;
+    }
+
+    public void setCantidadPalas(int cantidadPalas) {
+        if (cantidadPalas < 0 || cantidadPalas > 4) {
+            throw new IllegalArgumentException("La cantidad de palas debe estar entre 0 y 4.");
+        }
+        this.cantidadPalas = cantidadPalas;
     }
 }

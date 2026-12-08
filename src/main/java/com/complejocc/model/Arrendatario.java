@@ -3,28 +3,19 @@ package com.complejocc.model;
 import java.util.Objects;
 
 public class Arrendatario {
-    private int idArrendatario;
     private String rut;
     private String nombreCompleto;
     private String telefono;
-    private String correo;
+    private String tipoCliente; // "Ocasional" o "Frecuente"
 
     public Arrendatario() {
     }
 
-    public Arrendatario(String rut, String nombreCompleto, String telefono, String correo) {
+    public Arrendatario(String rut, String nombreCompleto, String telefono, String tipoCliente) {
         setRut(rut);
         setNombreCompleto(nombreCompleto);
         setTelefono(telefono);
-        setCorreo(correo);
-    }
-
-    public Arrendatario(int idArrendatario, String rut, String nombreCompleto, String telefono, String correo) {
-        this.idArrendatario = idArrendatario;
-        setRut(rut);
-        setNombreCompleto(nombreCompleto);
-        setTelefono(telefono);
-        setCorreo(correo);
+        setTipoCliente(tipoCliente);
     }
 
     public static boolean validarRut(String rut) {
@@ -72,14 +63,6 @@ public class Arrendatario {
         return cuerpo + "-" + dv;
     }
 
-    public int getIdArrendatario() {
-        return idArrendatario;
-    }
-
-    public void setIdArrendatario(int idArrendatario) {
-        this.idArrendatario = idArrendatario;
-    }
-
     public String getRut() {
         return rut;
     }
@@ -107,21 +90,21 @@ public class Arrendatario {
     }
 
     public void setTelefono(String telefono) {
-        if (telefono == null || telefono.isBlank()) {
-            throw new IllegalArgumentException("El teléfono es obligatorio.");
+        if (telefono == null || !telefono.trim().matches("\\d{9}")) {
+            throw new IllegalArgumentException("El teléfono debe tener exactamente 9 dígitos.");
         }
         this.telefono = telefono.trim();
     }
 
-    public String getCorreo() {
-        return correo;
+    public String getTipoCliente() {
+        return tipoCliente;
     }
 
-    public void setCorreo(String correo) {
-        if (correo == null || !correo.contains("@")) {
-            throw new IllegalArgumentException("El correo electrónico no es válido.");
+    public void setTipoCliente(String tipoCliente) {
+        if (!"Ocasional".equalsIgnoreCase(tipoCliente) && !"Frecuente".equalsIgnoreCase(tipoCliente)) {
+            throw new IllegalArgumentException("El tipo de cliente debe ser 'Ocasional' o 'Frecuente'.");
         }
-        this.correo = correo.trim();
+        this.tipoCliente = Character.toUpperCase(tipoCliente.charAt(0)) + tipoCliente.substring(1).toLowerCase();
     }
 
     @Override

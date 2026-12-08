@@ -1,37 +1,31 @@
 package com.complejocc.model;
 
 import java.time.LocalDate;
-import java.time.LocalTime;
 
 public abstract class ArriendoCancha implements Comprobable {
-    private int idArriendo;
+    private String codigoArriendo;
     private Arrendatario arrendatario;
-    private String numeroCancha;
-    private LocalDate fechaArriendo;
-    private LocalTime horaInicio;
+    private int numeroCancha;
     private int cantidadHoras;
-    private boolean iluminacionNocturna;
-    private String estado; // ACTIVO, FINALIZADO, CANCELADO
+    private LocalDate fechaReserva;
+    private String estado; // Agendada, Check-in, En juego, Tiempo finalizado
 
     protected ArriendoCancha() {
-        this.estado = "ACTIVO";
+        this.estado = "Agendada";
     }
 
-    protected ArriendoCancha(Arrendatario arrendatario, String numeroCancha, LocalDate fechaArriendo,
-                             LocalTime horaInicio, int cantidadHoras, boolean iluminacionNocturna) {
+    protected ArriendoCancha(String codigoArriendo, Arrendatario arrendatario, int numeroCancha,
+                             int cantidadHoras, LocalDate fechaReserva, String estado) {
+        setCodigoArriendo(codigoArriendo);
         setArrendatario(arrendatario);
         setNumeroCancha(numeroCancha);
-        setFechaArriendo(fechaArriendo);
-        setHoraInicio(horaInicio);
         setCantidadHoras(cantidadHoras);
-        this.iluminacionNocturna = iluminacionNocturna;
-        this.estado = "ACTIVO";
+        setFechaReserva(fechaReserva);
+        setEstado(estado);
     }
 
-    // Métodos abstractos polimórficos
     public abstract String getTipoCancha();
     public abstract double getTarifaBaseHora();
-    public abstract double getRecargoIluminacionHora();
     public abstract int getMaxHorasPorReserva();
     public abstract int getMaxArriendosPorClienteDia();
 
@@ -39,17 +33,16 @@ public abstract class ArriendoCancha implements Comprobable {
         return getTarifaBaseHora() * cantidadHoras;
     }
 
-    public double calcularRecargoIluminacion() {
-        return iluminacionNocturna ? (getRecargoIluminacionHora() * cantidadHoras) : 0.0;
-    }
-
     public double calcularDescuento() {
-        // 10% de descuento sobre el subtotal si arrienda 3 o más horas
-        return (cantidadHoras >= 3) ? (calcularSubtotal() * 0.10) : 0.0;
+        // 15% de descuento si es cliente Frecuente
+        if (arrendatario != null && "Frecuente".equalsIgnoreCase(arrendatario.getTipoCliente())) {
+            return calcularSubtotal() * 0.15;
+        }
+        return 0.0;
     }
 
     public double calcularTotal() {
-        return calcularSubtotal() + calcularRecargoIluminacion() - calcularDescuento();
+        return calcularSubtotal() - calcularDescuento();
     }
 
     @Override
@@ -58,43 +51,41 @@ public abstract class ArriendoCancha implements Comprobable {
                =========================================
                COMPROBANTE DE ARRIENDO - COMPLEJO CC
                =========================================
-               ID Reserva   : %d
-               Cliente      : %s (%s)
-               Disciplina   : %s - Cancha %s
-               Fecha        : %s
-               Horario      : %s (%d hr/s)
-               Iluminación  : %s
+               Código       : %s
+               Cliente      : %s (%s) - %s
+               Disciplina   : %s - Cancha #%d
+               Fecha        : %s (%d hr/s)
+               Estado       : %s
                -----------------------------------------
                Subtotal     : $%,.0f
-               Iluminación  : $%,.0f
                Descuento    : -$%,.0f
                TOTAL A PAGAR: $%,.0f
-               Estado       : %s
                =========================================
                """.formatted(
-                idArriendo,
+                codigoArriendo,
                 arrendatario.getNombreCompleto(),
                 arrendatario.getRut(),
+                arrendatario.getTipoCliente(),
                 getTipoCancha(),
                 numeroCancha,
-                fechaArriendo,
-                horaInicio,
+                fechaReserva,
                 cantidadHoras,
-                iluminacionNocturna ? "Sí" : "No",
+                estado,
                 calcularSubtotal(),
-                calcularRecargoIluminacion(),
                 calcularDescuento(),
-                calcularTotal(),
-                estado
+                calcularTotal()
         );
     }
 
-    public int getIdArriendo() {
-        return idArriendo;
+    public String getCodigoArriendo() {
+        return codigoArriendo;
     }
 
-    public void setIdArriendo(int idArriendo) {
-        this.idArriendo = idArriendo;
+    public void setCodigoArriendo(String codigoArriendo) {
+        if (codigoArriendo == null || !codigoArriendo.trim().matches("CAN-\\d{4}")) {
+            throw new IllegalArgumentException("El código debe tener formato CAN-XXXX (ej: CAN-0190).");
+        }
+        this.codigoArriendo = codigoArriendo.trim().toUpperCase();
     }
 
     public Arrendatario getArrendatario() {
@@ -108,37 +99,15 @@ public abstract class ArriendoCancha implements Comprobable {
         this.arrendatario = arrendatario;
     }
 
-    public String getNumeroCancha() {
+    public int getNumeroCancha() {
         return numeroCancha;
     }
 
-    public void setNumeroCancha(String numeroCancha) {
-        if (numeroCancha == null || numeroCancha.isBlank()) {
-            throw new IllegalArgumentException("Debe indicar el identificador o número de cancha.");
+    public void setNumeroCancha(int numeroCancha) {
+        if (numeroCancha < 1 || numeroCancha > 10) {
+            throw new IllegalArgumentException("El número de cancha debe estar entre 1 y 10.");
         }
-        this.numeroCancha = numeroCancha.trim();
-    }
-
-    public LocalDate getFechaArriendo() {
-        return fechaArriendo;
-    }
-
-    public void setFechaArriendo(LocalDate fechaArriendo) {
-        if (fechaArriendo == null) {
-            throw new IllegalArgumentException("La fecha de arriendo es obligatoria.");
-        }
-        this.fechaArriendo = fechaArriendo;
-    }
-
-    public LocalTime getHoraInicio() {
-        return horaInicio;
-    }
-
-    public void setHoraInicio(LocalTime horaInicio) {
-        if (horaInicio == null) {
-            throw new IllegalArgumentException("La hora de inicio es obligatoria.");
-        }
-        this.horaInicio = horaInicio;
+        this.numeroCancha = numeroCancha;
     }
 
     public int getCantidadHoras() {
@@ -154,12 +123,15 @@ public abstract class ArriendoCancha implements Comprobable {
         this.cantidadHoras = cantidadHoras;
     }
 
-    public boolean isIluminacionNocturna() {
-        return iluminacionNocturna;
+    public LocalDate getFechaReserva() {
+        return fechaReserva;
     }
 
-    public void setIluminacionNocturna(boolean iluminacionNocturna) {
-        this.iluminacionNocturna = iluminacionNocturna;
+    public void setFechaReserva(LocalDate fechaReserva) {
+        if (fechaReserva == null) {
+            throw new IllegalArgumentException("La fecha de reserva es obligatoria.");
+        }
+        this.fechaReserva = fechaReserva;
     }
 
     public String getEstado() {
@@ -167,6 +139,10 @@ public abstract class ArriendoCancha implements Comprobable {
     }
 
     public void setEstado(String estado) {
-        this.estado = estado;
+        if (estado == null || estado.isBlank()) {
+            this.estado = "Agendada";
+            return;
+        }
+        this.estado = estado.trim();
     }
 }

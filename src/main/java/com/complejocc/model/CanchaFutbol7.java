@@ -1,20 +1,21 @@
 package com.complejocc.model;
 
 import java.time.LocalDate;
-import java.time.LocalTime;
 
 public class CanchaFutbol7 extends ArriendoCancha {
-    private boolean incluyePecheras;
+    private String tipoSuperficie;   // Pasto Natural / Pasto Sintético
+    private int cantidadJugadores;   // 10 a 16
 
     public CanchaFutbol7() {
         super();
     }
 
-    public CanchaFutbol7(Arrendatario arrendatario, String numeroCancha, LocalDate fechaArriendo,
-                         LocalTime horaInicio, int cantidadHoras, boolean iluminacionNocturna,
-                         boolean incluyePecheras) {
-        super(arrendatario, numeroCancha, fechaArriendo, horaInicio, cantidadHoras, iluminacionNocturna);
-        this.incluyePecheras = incluyePecheras;
+    public CanchaFutbol7(String codigoArriendo, Arrendatario arrendatario, int numeroCancha,
+                         int cantidadHoras, LocalDate fechaReserva, String estado,
+                         String tipoSuperficie, int cantidadJugadores) {
+        super(codigoArriendo, arrendatario, numeroCancha, cantidadHoras, fechaReserva, estado);
+        setTipoSuperficie(tipoSuperficie);
+        setCantidadJugadores(cantidadJugadores);
     }
 
     @Override
@@ -24,17 +25,12 @@ public class CanchaFutbol7 extends ArriendoCancha {
 
     @Override
     public double getTarifaBaseHora() {
-        return 28000.0;
-    }
-
-    @Override
-    public double getRecargoIluminacionHora() {
-        return 5000.0;
+        return 30000.0;
     }
 
     @Override
     public int getMaxHorasPorReserva() {
-        return 3;
+        return 4;
     }
 
     @Override
@@ -43,16 +39,30 @@ public class CanchaFutbol7 extends ArriendoCancha {
     }
 
     @Override
-    public double calcularTotal() {
-        double extraPecheras = incluyePecheras ? 3000.0 : 0.0;
-        return super.calcularTotal() + extraPecheras;
+    public double calcularSubtotal() {
+        double extraNatural = "Pasto Natural".equalsIgnoreCase(tipoSuperficie) ? (2000.0 * getCantidadHoras()) : 0.0;
+        return super.calcularSubtotal() + extraNatural;
     }
 
-    public boolean isIncluyePecheras() {
-        return incluyePecheras;
+    public String getTipoSuperficie() {
+        return tipoSuperficie;
     }
 
-    public void setIncluyePecheras(boolean incluyePecheras) {
-        this.incluyePecheras = incluyePecheras;
+    public void setTipoSuperficie(String tipoSuperficie) {
+        if (tipoSuperficie == null || tipoSuperficie.isBlank()) {
+            throw new IllegalArgumentException("Debe indicar el tipo de superficie.");
+        }
+        this.tipoSuperficie = tipoSuperficie.trim();
+    }
+
+    public int getCantidadJugadores() {
+        return cantidadJugadores;
+    }
+
+    public void setCantidadJugadores(int cantidadJugadores) {
+        if (cantidadJugadores < 10 || cantidadJugadores > 16) {
+            throw new IllegalArgumentException("Fútbol 7 admite entre 10 y 16 jugadores.");
+        }
+        this.cantidadJugadores = cantidadJugadores;
     }
 }

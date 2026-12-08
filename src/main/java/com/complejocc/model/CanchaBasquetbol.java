@@ -1,20 +1,21 @@
 package com.complejocc.model;
 
 import java.time.LocalDate;
-import java.time.LocalTime;
 
 public class CanchaBasquetbol extends ArriendoCancha {
-    private boolean canchaTechada;
+    private String tipoPiso;              // Madera / Sintético
+    private boolean iluminacionNocturna;
 
     public CanchaBasquetbol() {
         super();
     }
 
-    public CanchaBasquetbol(Arrendatario arrendatario, String numeroCancha, LocalDate fechaArriendo,
-                            LocalTime horaInicio, int cantidadHoras, boolean iluminacionNocturna,
-                            boolean canchaTechada) {
-        super(arrendatario, numeroCancha, fechaArriendo, horaInicio, cantidadHoras, iluminacionNocturna);
-        this.canchaTechada = canchaTechada;
+    public CanchaBasquetbol(String codigoArriendo, Arrendatario arrendatario, int numeroCancha,
+                            int cantidadHoras, LocalDate fechaReserva, String estado,
+                            String tipoPiso, boolean iluminacionNocturna) {
+        super(codigoArriendo, arrendatario, numeroCancha, cantidadHoras, fechaReserva, estado);
+        setTipoPiso(tipoPiso);
+        this.iluminacionNocturna = iluminacionNocturna;
     }
 
     @Override
@@ -28,11 +29,6 @@ public class CanchaBasquetbol extends ArriendoCancha {
     }
 
     @Override
-    public double getRecargoIluminacionHora() {
-        return 4000.0;
-    }
-
-    @Override
     public int getMaxHorasPorReserva() {
         return 3;
     }
@@ -43,16 +39,27 @@ public class CanchaBasquetbol extends ArriendoCancha {
     }
 
     @Override
-    public double calcularTotal() {
-        double extraTechada = canchaTechada ? (4000.0 * getCantidadHoras()) : 0.0;
-        return super.calcularTotal() + extraTechada;
+    public double calcularSubtotal() {
+        double extraLuz = iluminacionNocturna ? (4000.0 * getCantidadHoras()) : 0.0;
+        return super.calcularSubtotal() + extraLuz;
     }
 
-    public boolean isCanchaTechada() {
-        return canchaTechada;
+    public String getTipoPiso() {
+        return tipoPiso;
     }
 
-    public void setCanchaTechada(boolean canchaTechada) {
-        this.canchaTechada = canchaTechada;
+    public void setTipoPiso(String tipoPiso) {
+        if (tipoPiso == null || tipoPiso.isBlank()) {
+            throw new IllegalArgumentException("Debe indicar el tipo de piso (Madera o Sintético).");
+        }
+        this.tipoPiso = tipoPiso.trim();
+    }
+
+    public boolean isIluminacionNocturna() {
+        return iluminacionNocturna;
+    }
+
+    public void setIluminacionNocturna(boolean iluminacionNocturna) {
+        this.iluminacionNocturna = iluminacionNocturna;
     }
 }
