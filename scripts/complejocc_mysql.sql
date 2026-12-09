@@ -1,14 +1,7 @@
--- =====================================================================
--- ComplejoCC - Base de datos (MySQL 8)
--- Crea la base de datos complejocc_db, sus tablas normalizadas y datos iniciales.
--- Patrón de tabla única para herencia (arriendo_cancha).
--- =====================================================================
-
 DROP DATABASE IF EXISTS complejocc_db;
 CREATE DATABASE complejocc_db CHARACTER SET utf8mb4 COLLATE utf8mb4_spanish_ci;
 USE complejocc_db;
 
--- 1. Catálogo de tipos de cancha (Normalización 3FN)
 CREATE TABLE tipo_cancha (
                              id_tipo     INT          NOT NULL,
                              descripcion VARCHAR(30)  NOT NULL,
@@ -16,7 +9,6 @@ CREATE TABLE tipo_cancha (
                              CONSTRAINT uq_tipo_cancha_descripcion UNIQUE (descripcion)
 );
 
--- 2. Entidad relacionada: Arrendatarios
 CREATE TABLE arrendatario (
                               rut             VARCHAR(12)  NOT NULL,
                               nombre_completo VARCHAR(100) NOT NULL,
@@ -26,10 +18,6 @@ CREATE TABLE arrendatario (
                               CONSTRAINT ck_arrendatario_tipo CHECK (tipo_cliente IN ('Ocasional', 'Frecuente'))
 );
 
--- 3. Arriendos registrados (Patrón de tabla única para las 3 subclases)
--- tipo_superficie y cantidad_jugadores se usan solo para Fútbol 7 (id_tipo = 1);
--- tipo_cierre y cantidad_palas se usan solo para Pádel (id_tipo = 2);
--- tipo_piso e iluminacion_nocturna se usan solo para Básquetbol (id_tipo = 3).
 CREATE TABLE arriendo_cancha (
                                  codigo_arriendo      VARCHAR(8)  NOT NULL,
                                  id_tipo              INT         NOT NULL,
@@ -54,19 +42,16 @@ CREATE TABLE arriendo_cancha (
                                  CONSTRAINT ck_arriendo_estado CHECK (estado IN ('Agendada', 'Check-in', 'En juego', 'Tiempo finalizado'))
 );
 
--- Datos iniciales de catálogo
 INSERT INTO tipo_cancha (id_tipo, descripcion) VALUES (1, 'Fútbol 7');
 INSERT INTO tipo_cancha (id_tipo, descripcion) VALUES (2, 'Pádel');
 INSERT INTO tipo_cancha (id_tipo, descripcion) VALUES (3, 'Básquetbol');
 
--- Datos de prueba iniciales: Arrendatarios
 INSERT INTO arrendatario (rut, nombre_completo, telefono, tipo_cliente)
 VALUES ('12345678-5', 'Carlos Mendoza', '987654321', 'Frecuente');
 
 INSERT INTO arrendatario (rut, nombre_completo, telefono, tipo_cliente)
-VALUES ('19876543-2', 'Valentina Rojas', '912345678', 'Ocasional');
+VALUES ('19876543-0', 'Valentina Rojas', '912345678', 'Ocasional');
 
--- Datos de prueba iniciales: 1 arriendo por cada tipo de cancha
 INSERT INTO arriendo_cancha (
     codigo_arriendo, id_tipo, rut_arrendatario, numero_cancha, cantidad_horas,
     fecha_reserva, estado, precio_total, tipo_superficie, cantidad_jugadores
@@ -78,7 +63,7 @@ INSERT INTO arriendo_cancha (
     codigo_arriendo, id_tipo, rut_arrendatario, numero_cancha, cantidad_horas,
     fecha_reserva, estado, precio_total, tipo_cierre, cantidad_palas
 ) VALUES (
-             'CAN-0191', 2, '19876543-2', 4, 1, '2026-12-10', 'Check-in', 24000, 'Vidrio', 4
+             'CAN-0191', 2, '19876543-0', 4, 1, '2026-12-10', 'Check-in', 24000, 'Vidrio', 4
          );
 
 INSERT INTO arriendo_cancha (
